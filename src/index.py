@@ -23,6 +23,15 @@ def create_rotation_matrix(angle):
         [0.0, 0.0, 0.0, 1.0]
     ], dtype=np.float32)
 
+# Função que cria a matriz de escala
+def create_scale_matrix(scale):
+    return np.array([
+        [scale, 0.0, 0.0, 0.0],
+        [0.0, scale, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+    ], dtype=np.float32)
+
 # Inicializa janela
 glfw.init()
 glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 2)
@@ -32,9 +41,11 @@ glfw.make_context_current(window)
 
 x_pos, y_pos = 0.0, 0.0
 angle = 0.0
+scale = 1.0
 
 speed = 0.001
 rotation_speed = 0.05
+scale_speed = 0.01
 
 while not glfw.window_should_close(window):
     glfw.poll_events()
@@ -53,6 +64,12 @@ while not glfw.window_should_close(window):
     if glfw.get_key(window, glfw.KEY_R) == glfw.PRESS:
         angle += rotation_speed
 
+    # Escala (X aumenta, Z diminui)
+    if glfw.get_key(window, glfw.KEY_X) == glfw.PRESS:
+        scale += scale_speed
+    if glfw.get_key(window, glfw.KEY_Z) == glfw.PRESS:
+        scale -= scale_speed
+
     # Limpa tela
     glClearColor(0.1, 0.1, 0.1, 1.0)
     glClear(GL_COLOR_BUFFER_BIT)
@@ -60,9 +77,10 @@ while not glfw.window_should_close(window):
     #Cria e aplica a matriz de translação
     translation_matrix = create_translation_matrix(x_pos, y_pos)
     rotation_matrix = create_rotation_matrix(angle)
+    scaling_matrix = create_scale_matrix(scale)
 
-    # T * R
-    transform = np.dot(translation_matrix, rotation_matrix)
+    # T * R * S
+    transform = np.dot(translation_matrix, np.dot(rotation_matrix, scaling_matrix))
 
     glLoadMatrixf(transform.T) # OpenGL usa matriz coluna principal
 
