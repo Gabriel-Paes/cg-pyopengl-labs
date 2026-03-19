@@ -1,12 +1,24 @@
 import glfw
 from OpenGL.GL import *
 import numpy as np
+import math
 
 # Função que cria a matriz de translação
 def create_translation_matrix(tx, ty):
     return np.array([
         [1.0, 0.0, 0.0, tx],
         [0.0, 1.0, 0.0, ty],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+    ], dtype=np.float32)
+
+# Função que cria a matriz de rotação
+def create_rotation_matrix(angle):
+    c = math.cos(angle)
+    s = math.sin(angle)
+    return np.array([
+        [c, -s, 0.0, 0.0],
+        [s, c, 0.0, 0.0],
         [0.0, 0.0, 1.0, 0.0],
         [0.0, 0.0, 0.0, 1.0]
     ], dtype=np.float32)
@@ -19,7 +31,10 @@ window = glfw.create_window(800, 600, "Translação com matriz", None, None)
 glfw.make_context_current(window)
 
 x_pos, y_pos = 0.0, 0.0
+angle = 0.0
+
 speed = 0.001
+rotation_speed = 0.05
 
 while not glfw.window_should_close(window):
     glfw.poll_events()
@@ -34,13 +49,22 @@ while not glfw.window_should_close(window):
     if glfw.get_key(window, glfw.KEY_DOWN) == glfw.PRESS:
         y_pos -= speed
 
+    # Rotação
+    if glfw.get_key(window, glfw.KEY_R) == glfw.PRESS:
+        angle += rotation_speed
+
     # Limpa tela
     glClearColor(0.1, 0.1, 0.1, 1.0)
     glClear(GL_COLOR_BUFFER_BIT)
 
     #Cria e aplica a matriz de translação
     translation_matrix = create_translation_matrix(x_pos, y_pos)
-    glLoadMatrixf(translation_matrix.T) # OpenGL usa matriz coluna principal
+    rotation_matrix = create_rotation_matrix(angle)
+
+    # T * R
+    transform = np.dot(translation_matrix, rotation_matrix)
+
+    glLoadMatrixf(transform.T) # OpenGL usa matriz coluna principal
 
     #Desenha triángulo
     glBegin(GL_TRIANGLES)
